@@ -283,7 +283,7 @@
                             <% exEmployees.forEach((emp, index) => { %>
                                 <tr class="hover:bg-amber-50/40 transition-all duration-200 employee-row former-row" data-name="<%= emp.name %>" data-email="<%= emp.email %>" data-dept="<%= emp.department %>" data-role="<%= emp.designation %>" style="display: none;">
                                     <td class="py-3.5 px-4">
-    <div class="flex items-center gap-3 min-w-[220px]">
+    <div class="flex items-center gap-2 min-w-0 sm:min-w-[220px]">
         <img src="<%= emp.avatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=80&h=80&fit=crop&crop=faces' %>" class="w-10 h-10 rounded-full object-cover ring-2 ring-gray-100 shadow-sm shrink-0" alt="<%= emp.name %>">
         <div class="min-w-0">
             <h5 class="font-bold text-[#222222]"><%= emp.name %></h5>
