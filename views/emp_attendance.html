@@ -923,7 +923,7 @@ if (row.status === 'HOLIDAY') {
 }
         tbody.innerHTML += `
             <tr class="hover:bg-blue-50/30 transition-colors">
-                <td class="py-4 px-6 font-bold">${row.displayDate}</td>
+                <td class="py-4 px-6 font-bold whitespace-nowrap">${row.displayDate}</td>
                 <td class="py-4 px-6 text-gray-600">${row.checkIn}</td>
                 <td class="py-4 px-6 text-gray-600">${row.checkOut}</td>
                 <td class="py-4 px-6 font-bold text-blue-600">
@@ -938,6 +938,13 @@ if (row.status === 'HOLIDAY') {
             </tr>
                         `;
     });
+}
+
+    function toggleMobileSidebar() {
+    const sidebar = document.getElementById('mobileSidebar');
+
+    sidebar.classList.toggle('-translate-x-full');
+    sidebar.classList.toggle('translate-x-0');
 }
 
     function toggleNotificationDropdown(event) {
