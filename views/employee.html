@@ -255,13 +255,15 @@
                             <!-- Active Staff Render -->
                             <% employees.forEach((emp, index) => { %>
                                 <tr class="hover:bg-amber-50/40 transition-all duration-200 employee-row active-row" data-name="<%= emp.name %>" data-email="<%= emp.email %>" data-dept="<%= emp.department %>" data-role="<%= emp.designation %>">
-                                    <td class="py-3.5 px-4 flex items-center gap-3">
-                                        <img src="<%= emp.avatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=80&h=80&fit=crop&crop=faces' %>" class="w-10 h-10 rounded-full object-cover ring-2 ring-gray-100 shadow-sm" alt="<%= emp.name %>">
-                                        <div>
-                                            <h5 class="font-bold text-[#222222]"><%= emp.name %></h5>
-                                            <p class="text-xs text-gray-500"><%= emp.email %></p>
-                                        </div>
-                                    </td>
+                                    <td class="py-3.5 px-4">
+    <div class="flex items-center gap-3 min-w-[220px]">
+        <img src="<%= emp.avatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=80&h=80&fit=crop&crop=faces' %>" class="w-10 h-10 rounded-full object-cover ring-2 ring-gray-100 shadow-sm shrink-0" alt="<%= emp.name %>">
+        <div class="min-w-0">
+            <h5 class="font-bold text-[#222222]"><%= emp.name %></h5>
+            <p class="text-xs text-gray-500"><%= emp.email %></p>
+        </div>
+    </div>
+</td>
                                     <td class="py-3.5 px-4 text-gray-600 font-medium"><%= emp.department %></td>
                                     <td class="py-3.5 px-4 text-gray-600"><%= emp.designation %></td>
                                     <td class="py-3.5 px-4">
@@ -339,7 +341,7 @@
             <div class="mt-6 space-y-3">
                 <h5 class="text-xs font-black text-[#222222] uppercase tracking-wider">Submitted Credentials & Bank Vault</h5>
                 <div class="space-y-2">
-                    <div class="flex items-center justify-between p-3 rounded-xl bg-gray-50 border border-[#EAEAEA] text-xs">
+                    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 p-3 rounded-xl bg-gray-50 border border-[#EAEAEA] text-xs">
                         <div class="flex items-center gap-2.5">
                             <i class="fa-solid fa-graduation-cap text-amber-500 text-base"></i>
                             <div>
@@ -347,7 +349,7 @@
                                 <p class="text-[10px] text-gray-400">Academic Verification</p>
                             </div>
                         </div>
-                        <div class="flex gap-1.5">
+                        <div class="flex flex-wrap gap-1.5 shrink-0">
                             <button onclick="alert('Previewing 10th & 12th Marksheets...')" class="px-2.5 py-1 text-[11px] font-bold bg-white border border-[#EAEAEA] rounded-lg hover:bg-gray-100 cursor-pointer">Preview</button>
                             <button onclick="alert('Downloading 10th & 12th Marksheets...')" class="px-2.5 py-1 text-[11px] font-bold bg-[#FFD134] text-[#222222] rounded-lg hover:bg-[#fbc512] cursor-pointer">Download</button>
                         </div>
@@ -361,7 +363,7 @@
                                 <p class="text-[10px] text-gray-400">Higher Education Records</p>
                             </div>
                         </div>
-                        <div class="flex gap-1.5">
+                        <div class="flex flex-wrap gap-1.5 shrink-0">
                             <button onclick="alert('Previewing College Marksheet...')" class="px-2.5 py-1 text-[11px] font-bold bg-white border border-[#EAEAEA] rounded-lg hover:bg-gray-100 cursor-pointer">Preview</button>
                             <button onclick="alert('Downloading College Marksheet...')" class="px-2.5 py-1 text-[11px] font-bold bg-[#FFD134] text-[#222222] rounded-lg hover:bg-[#fbc512] cursor-pointer">Download</button>
                         </div>
@@ -375,7 +377,7 @@
                                 <p class="text-[10px] text-gray-400">Experience & Clearance Certificate</p>
                             </div>
                         </div>
-                        <div class="flex gap-1.5">
+                        <div class="flex flex-wrap gap-1.5 shrink-0">
                             <button onclick="alert('Previewing Relieving Letter...')" class="px-2.5 py-1 text-[11px] font-bold bg-white border border-[#EAEAEA] rounded-lg hover:bg-gray-100 cursor-pointer">Preview</button>
                             <button onclick="alert('Downloading Relieving Letter...')" class="px-2.5 py-1 text-[11px] font-bold bg-[#FFD134] text-[#222222] rounded-lg hover:bg-[#fbc512] cursor-pointer">Download</button>
                         </div>
@@ -389,7 +391,7 @@
                                 <p class="text-[10px] text-gray-400">Previous Employment Compensation Proof</p>
                             </div>
                         </div>
-                        <div class="flex gap-1.5">
+                        <div class="flex flex-wrap gap-1.5 shrink-0">
                             <button onclick="alert('Previewing Pay Slips...')" class="px-2.5 py-1 text-[11px] font-bold bg-white border border-[#EAEAEA] rounded-lg hover:bg-gray-100 cursor-pointer">Preview</button>
                             <button onclick="alert('Downloading Pay Slips...')" class="px-2.5 py-1 text-[11px] font-bold bg-[#FFD134] text-[#222222] rounded-lg hover:bg-[#fbc512] cursor-pointer">Download</button>
                         </div>
@@ -403,7 +405,7 @@
                                 <p class="text-[10px] text-gray-400">Direct Deposit Account Verification</p>
                             </div>
                         </div>
-                        <div class="flex gap-1.5">
+                        <div class="flex flex-wrap gap-1.5 shrink-0">
                             <button onclick="alert('Previewing Bank Details...')" class="px-2.5 py-1 text-[11px] font-bold bg-white border border-[#EAEAEA] rounded-lg hover:bg-gray-100 cursor-pointer">Preview</button>
                             <button onclick="alert('Downloading Bank Details...')" class="px-2.5 py-1 text-[11px] font-bold bg-[#FFD134] text-[#222222] rounded-lg hover:bg-[#fbc512] cursor-pointer">Download</button>
                         </div>
