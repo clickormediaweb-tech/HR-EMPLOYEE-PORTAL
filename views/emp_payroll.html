@@ -232,9 +232,10 @@
         class="md:hidden w-10 h-10 shrink-0 rounded-xl bg-gray-100 flex items-center justify-center text-[#222222]">
         <i class="fa-solid fa-bars text-lg"></i>
     </button>
-<h3 class="text-base font-bold text-[#222222]">My Payslips & Expenses 
+<h3 class="text-xs sm:text-base font-bold text-[#222222] whitespace-nowrap">
+    My Payslips & Expenses
 
-    <span id="headerDeptDisplay" class="text-xs font-semibold text-blue-600 bg-blue-50 px-2.5 py-1 rounded-lg ml-2">
+    <span id="headerDeptDisplay" class="hidden sm:inline-flex text-xs font-semibold text-blue-600 bg-blue-50 px-2.5 py-1 rounded-lg ml-2">
 
         <i class="fa-solid fa-laptop-code mr-1"></i> Software Engineering
 
@@ -244,7 +245,7 @@
 
             <!-- Right Actions & User Profile -->
 
-<div class="flex items-center gap-3 md:gap-5 ml-auto shrink-0">                
+<div class="flex items-center gap-1 sm:gap-3 md:gap-5 ml-auto shrink-0">               
 
                 <!-- Notification Bell -->
 
@@ -304,7 +305,8 @@
 
                 <div class="relative">
 
-<div onclick="toggleProfileDropdown(event)" class="flex items-center gap-3 cursor-pointer group p-1.5 rounded-xl hover:bg-gray-50 transition-all whitespace-nowrap">                       <div class="text-right">
+<div onclick="toggleProfileDropdown(event)" class="flex items-center gap-3 cursor-pointer group p-1.5 rounded-xl hover:bg-gray-50 transition-all whitespace-nowrap">                       
+    <div class="hidden sm:block text-right">
 
     <h4 id="empProfileName" class="text-sm font-bold text-[#222222] group-hover:text-blue-600 transition-colors">Loading...</h4>
 
@@ -389,7 +391,7 @@
 
             <div class="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6">
 
-                <div class="bg-white p-6 rounded-3xl border border-[#EAEAEA] shadow-sm flex items-center justify-between">
+                <div class="bg-white p-4 sm:p-6 rounded-3xl border border-[#EAEAEA] shadow-sm flex items-center justify-between">
 
                     <div>
 
@@ -411,7 +413,7 @@
 
 
 
-                <div class="bg-white p-6 rounded-3xl border border-[#EAEAEA] shadow-sm flex items-center justify-between">
+                <div class="bg-white p-4 sm:p-6 rounded-3xl border border-[#EAEAEA] shadow-sm flex items-center justify-between">
 
                     <div>
 
@@ -433,7 +435,7 @@
 
 
 
-                <div class="bg-white p-6 rounded-3xl border border-[#EAEAEA] shadow-sm flex items-center justify-between">
+                <div class="bg-white p-4 sm:p-6 rounded-3xl border border-[#EAEAEA] shadow-sm flex items-center justify-between">
 
                     <div>
 
@@ -621,7 +623,7 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
                 <span class="text-gray-400 block">Email</span>
-                <span id="profileModalEmail" class="font-bold text-gray-800">-</span>
+                <span id="profileModalEmail" class="font-bold text-gray-800 break-all">-</span>
             </div>
 
             <div>
