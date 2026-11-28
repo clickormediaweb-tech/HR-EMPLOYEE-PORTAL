@@ -815,6 +815,14 @@ function closeModal(modalId) {
     document.getElementById(modalId).classList.add('hidden');
 }
 
+        function toggleMobileSidebar() {
+    const sidebar = document.getElementById('mobileSidebar');
+
+    if (sidebar) {
+        sidebar.classList.toggle('-translate-x-full');
+    }
+}
+
 
         function logoutUser() {
             if (confirm("Are you sure you want to log out of the Employee Portal?")) {
