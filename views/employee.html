@@ -241,12 +241,12 @@
                 </div>
 
                 <div class="overflow-x-auto">
-                    <table class="w-full min-w-[650px] sm:min-w-[750px] text-left border-collapse" id="employeeTable">
+                    <table class="w-full min-w-0 sm:min-w-[750px] text-left border-collapse" id="employeeTable">
                         <thead>
                             <tr id="tableHeaderRow" class="bg-[#F3F4F6] text-gray-600 text-xs uppercase tracking-wider rounded-xl">
                                 <th class="py-3 px-4 font-semibold rounded-l-xl">Employee</th>
-                                <th class="py-3 px-4 font-semibold">Department</th>
-                                <th class="py-3 px-4 font-semibold">Designation</th>
+                                <th class="hidden sm:table-cell py-3 px-4 font-semibold">Department</th>
+                                <th class="hidden md:table-cell py-3 px-4 font-semibold">Designation</th>
                                 <th class="py-3 px-4 font-semibold">Status</th>
                                 <th class="py-3 px-4 font-semibold rounded-r-xl text-right">Actions</th>
                             </tr>
@@ -264,8 +264,8 @@
         </div>
     </div>
 </td>
-                                    <td class="py-3.5 px-4 text-gray-600 font-medium"><%= emp.department %></td>
-                                    <td class="py-3.5 px-4 text-gray-600"><%= emp.designation %></td>
+                                    <td class="hidden sm:table-cell py-3.5 px-4 text-gray-600 font-medium"><%= emp.department %></td>
+                                    <td class="hidden md:table-cell py-3.5 px-4 text-gray-600"><%= emp.designation %></td>
                                     <td class="py-3.5 px-4">
                                         <span class="px-3 py-1 text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg shadow-sm">ACTIVE</span>
                                     </td>
