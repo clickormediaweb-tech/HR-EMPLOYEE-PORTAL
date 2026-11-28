@@ -551,6 +551,8 @@
 
         function switchTab(tab) {
             currentTab = tab;
+                const tableScroll = document.querySelector('#employeeTable')?.parentElement;
+    if (tableScroll) tableScroll.scrollLeft = 0;
             const activeBtn = document.getElementById('activeTabBtn');
             const formerBtn = document.getElementById('formerTabBtn');
             const activeRows = document.querySelectorAll('.active-row');
