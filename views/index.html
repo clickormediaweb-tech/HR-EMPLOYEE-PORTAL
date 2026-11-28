@@ -56,7 +56,7 @@
 <body class="bg-[#F4F5F7] min-h-screen flex text-[#222222] overflow-x-hidden">
 
     <!-- 1. LEFT SIDEBAR -->
-    <aside class="w-72 bg-white border-r border-[#EAEAEA] flex flex-col justify-between hidden md:flex shrink-0 select-none h-screen sticky top-0 z-30 shadow-sm transition-all duration-300">
+    <aside id="mobileSidebar" class="fixed inset-y-0 left-0 transform -translate-x-full md:translate-x-0 md:sticky md:top-0 w-72 bg-white border-r border-[#EAEAEA] flex flex-col justify-between shrink-0 select-none h-screen z-50 shadow-2xl md:shadow-sm transition-transform duration-300 ease-in-out">
         <div class="flex flex-col h-full">
             <!-- Logo / Title -->
             <div class="px-8 pt-8 pb-6 flex items-center gap-3.5">
@@ -130,16 +130,23 @@
     <div class="flex-1 flex flex-col min-w-0 overflow-hidden">
         
         <!-- 2. TOP HEADER -->
-        <header class="bg-white/85 backdrop-blur-md border-b border-[#EAEAEA] h-20 px-8 flex items-center justify-between shrink-0 sticky top-0 z-20 shadow-sm">
-            <div class="relative w-80">
+        <header class="bg-white/85 backdrop-blur-md border-b border-[#EAEAEA] h-16 md:h-20 px-3 sm:px-5 md:px-8 flex items-center justify-between gap-2 shrink-0 sticky top-0 z-20 shadow-sm w-full box-border">
+            <div class="flex items-center gap-3 min-w-0 flex-1">
+    <button onclick="toggleMobileSidebar()"
+        class="md:hidden w-10 h-10 shrink-0 rounded-xl bg-gray-100 flex items-center justify-center text-[#222222]">
+        <i class="fa-solid fa-bars text-lg"></i>
+    </button>
+    <div class="relative w-full sm:w-80 max-w-[320px]">
                 <span class="absolute inset-y-0 left-0 flex items-center pl-4 text-gray-400">
                     <i class="fa-solid fa-magnifying-glass text-sm"></i>
                 </span>
                 <input type="text" placeholder="Search employees, reports, metrics..." class="w-full bg-[#F9FAFB] border border-[#EAEAEA] rounded-full pl-11 pr-4 py-2.5 text-sm text-[#222222] focus:outline-none focus:border-[#FFD134] focus:ring-2 focus:ring-[#FFD134]/30 transition-all duration-300 shadow-inner">
             </div>
 
+                </div>
+
             <!-- Right Actions & User Profile -->
-            <div class="flex items-center gap-5 relative">
+            <div class="flex items-center gap-1 sm:gap-3 md:gap-5 relative ml-auto shrink-0">
                 
                 <!-- MAIL DROPDOWN CONTAINER -->
                 <div class="relative">
@@ -147,7 +154,7 @@
                         <i class="fa-regular fa-envelope text-sm"></i>
                     </button>
                     <!-- Mail Menu Content -->
-                    <div id="mailDropdown" class="hidden absolute right-0 mt-3 w-80 bg-white border border-[#EAEAEA] rounded-2xl shadow-xl py-3 z-50 animate-in fade-in duration-200">
+                    <div id="mailDropdown" class="hidden absolute right-0 mt-3 w-[calc(100vw-24px)] sm:w-80 bg-white border border-[#EAEAEA] rounded-2xl shadow-xl py-3 z-50 animate-in fade-in duration-200">
                         <div class="px-4 pb-2.5 border-b border-[#EAEAEA] flex items-center justify-between">
                             <h4 class="text-xs font-bold uppercase tracking-wider text-gray-600">Messages</h4>
                             <span class="text-[10px] font-bold bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full">3 New</span>
@@ -197,7 +204,7 @@
                         <span class="absolute top-2 right-2 w-2 h-2 rounded-full bg-rose-500 ring-2 ring-white animate-ping"></span>
                     </button>
                     <!-- Notification Menu Content -->
-                    <div id="notifDropdown" class="hidden absolute right-0 mt-3 w-80 bg-white border border-[#EAEAEA] rounded-2xl shadow-xl py-3 z-50 animate-in fade-in duration-200">
+                    <div id="notifDropdown" class="hidden absolute right-0 mt-3 w-[calc(100vw-24px)] sm:w-80 bg-white border border-[#EAEAEA] rounded-2xl shadow-xl py-3 z-50 animate-in fade-in duration-200">
                         <div class="px-4 pb-2.5 border-b border-[#EAEAEA] flex items-center justify-between">
                             <h4 class="text-xs font-bold uppercase tracking-wider text-gray-600">Notifications</h4>
                             <span class="text-[10px] font-bold bg-rose-100 text-rose-800 px-2 py-0.5 rounded-full">2 Unread</span>
@@ -245,7 +252,7 @@
                 <!-- USER PROFILE DROPDOWN CONTAINER -->
                 <div class="relative">
                     <div onclick="toggleDropdown(event, 'profileDropdown')" class="flex items-center gap-3 cursor-pointer group p-1.5 rounded-xl hover:bg-gray-50 transition-all">
-                        <div class="text-right">
+                        <div class="hidden sm:block text-right">
                             <h4 class="text-sm font-bold text-[#222222] group-hover:text-amber-600 transition-colors">Admin</h4>
                             <p class="text-xs text-gray-500">HR Manager</p>
                         </div>
@@ -254,7 +261,7 @@
                     </div>
 
                     <!-- Profile Menu Content -->
-                    <div id="profileDropdown" class="hidden absolute right-0 mt-3 w-56 bg-white border border-[#EAEAEA] rounded-2xl shadow-xl py-2 z-50 animate-in fade-in duration-200">
+                    <div id="profileDropdown" class="hidden absolute right-0 mt-3 w-[calc(100vw-24px)] sm:w-56 bg-white border border-[#EAEAEA] rounded-2xl shadow-xl py-2 z-50 animate-in fade-in duration-200">
                         <div class="px-4 py-3 border-b border-[#EAEAEA]">
                             <p class="text-xs font-bold text-[#222222]">Admin</p>
                             <p class="text-[11px] text-gray-500 truncate">admin@clickormedia.co.in</p>
@@ -289,12 +296,12 @@
         </header>
 
         <!-- DASHBOARD SCROLLABLE BODY -->
-        <main class="flex-1 overflow-y-auto p-8 space-y-6">
+        <main class="flex-1 min-w-0 overflow-y-auto p-3 sm:p-5 md:p-8 space-y-4 md:space-y-6">
             
             <!-- 3. TOP STATISTICS CARDS -->
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
                 <!-- Card 1 -->
-                <div class="bg-white p-6 rounded-2xl border border-[#EAEAEA] shadow-sm hover:shadow-xl hover:-translate-y-1.5 transition-all duration-300 flex flex-col justify-between group">
+                <div class="bg-white p-4 sm:p-6 rounded-2xl border border-[#EAEAEA] shadow-sm hover:shadow-xl hover:-translate-y-1.5 transition-all duration-300 flex flex-col justify-between group">
                     <div class="flex justify-between items-start">
                         <div>
                             <p class="text-sm font-medium text-gray-500">Total Employee</p>
@@ -310,7 +317,7 @@
                 </div>
 
                 <!-- Card 2 -->
-                <div class="bg-white p-6 rounded-2xl border border-[#EAEAEA] shadow-sm hover:shadow-xl hover:-translate-y-1.5 transition-all duration-300 flex flex-col justify-between group">
+                <div class="bg-white p-4 sm:p-6 rounded-2xl border border-[#EAEAEA] shadow-sm hover:shadow-xl hover:-translate-y-1.5 transition-all duration-300 flex flex-col justify-between group">
                     <div class="flex justify-between items-start">
                         <div>
                             <p class="text-sm font-medium text-gray-500">New Hiring</p>
@@ -327,7 +334,7 @@
                 </div>
 
                 <!-- Card 3 -->
-                <div class="bg-white p-6 rounded-2xl border border-[#EAEAEA] shadow-sm hover:shadow-xl hover:-translate-y-1.5 transition-all duration-300 flex flex-col justify-between group">
+                <div class="bg-white p-4 sm:p-6 rounded-2xl border border-[#EAEAEA] shadow-sm hover:shadow-xl hover:-translate-y-1.5 transition-all duration-300 flex flex-col justify-between group">
                     <div class="flex justify-between items-start">
                         <div>
                             <p class="text-sm font-medium text-gray-500">Employee Satisfaction</p>
@@ -344,7 +351,7 @@
                 </div>
 
                 <!-- Card 4 -->
-                <div class="bg-white p-6 rounded-2xl border border-[#EAEAEA] shadow-sm hover:shadow-xl hover:-translate-y-1.5 transition-all duration-300 flex flex-col justify-between group">
+                <div class="bg-white p-4 sm:p-6 rounded-2xl border border-[#EAEAEA] shadow-sm hover:shadow-xl hover:-translate-y-1.5 transition-all duration-300 flex flex-col justify-between group">
                     <div class="flex justify-between items-start">
                         <div>
                             <p class="text-sm font-medium text-gray-500">Payroll Cost</p>
@@ -368,8 +375,8 @@
                 <div class="space-y-6">
                     
                     <!-- 4. ATTENDANCE SECTION ON DASHBOARD -->
-<div class="bg-white p-6 rounded-2xl border border-[#EAEAEA] shadow-sm hover:shadow-md transition-all duration-300 flex items-center justify-between">
-    <div class="flex-1 pr-6 border-r border-[#EAEAEA]">
+<div class="bg-white p-4 sm:p-6 rounded-2xl border border-[#EAEAEA] shadow-sm hover:shadow-md transition-all duration-300 flex flex-col sm:flex-row items-center justify-between">
+    <div class="flex-1 w-full sm:pr-6 sm:border-r border-b sm:border-b-0 border-[#EAEAEA] pb-4 sm:pb-0">
         <div class="flex items-center gap-2 mb-2">
             <span class="w-3 h-3 rounded-full bg-emerald-500 animate-pulse"></span>
             <span class="text-sm font-semibold text-gray-600">Today’s Attendance</span>
@@ -377,26 +384,26 @@
         <!-- Added id="dashAttendancePercentage" -->
         <div id="dashAttendancePercentage" class="text-4xl font-extrabold text-[#222222]">--%</div>
     </div>
-    <div class="flex-1 px-6 border-r border-[#EAEAEA] text-center">
+    <div class="flex-1 w-full sm:px-6 sm:border-r border-b sm:border-b-0 border-[#EAEAEA] py-4 sm:py-0 text-center">
         <span class="text-sm font-semibold text-gray-600">Late</span>
         <!-- Added id="dashLateCount" -->
         <div id="dashLateCount" class="text-4xl font-extrabold text-[#222222] mt-1">--</div>
     </div>
-    <div class="flex-1 pl-6 text-center">
+    <div class="flex-1 w-full sm:pl-6 pt-4 sm:pt-0 text-center">
         <span class="text-sm font-semibold text-gray-600">Absent</span>
         <!-- Added id="dashAbsentCount" -->
         <div id="dashAbsentCount" class="text-4xl font-extrabold text-[#222222] mt-1">--</div>
     </div>
 </div>
                     <!-- 5. EMPLOYEE PERFORMANCE TABLE -->
-                    <div class="bg-white p-6 rounded-2xl border border-[#EAEAEA] shadow-sm hover:shadow-md transition-all duration-300">
+                    <div class="bg-white p-4 sm:p-6 rounded-2xl border border-[#EAEAEA] shadow-sm hover:shadow-md transition-all duration-300">
                         <div class="flex items-center justify-between mb-6">
                             <h3 class="text-lg font-bold text-[#222222]">Employee Performance</h3>
                             <a href="/hr/employees" class="px-4 py-2 text-xs font-bold text-gray-700 bg-gray-50 border border-[#EAEAEA] rounded-xl hover:bg-[#FFD134] hover:border-[#FFD134] transition-all duration-200">View All</a>
                         </div>
 
                         <div class="overflow-x-auto">
-                            <table class="w-full text-left border-collapse">
+                            <table class="w-full min-w-[650px] text-left border-collapse">
                                 <thead>
     <tr class="bg-[#F3F4F6] text-gray-600 text-xs uppercase tracking-wider rounded-xl">
         <th class="py-3 px-4 font-semibold rounded-l-xl">Avatar</th>
@@ -455,7 +462,7 @@
                     </div>
 
                     <!-- NEW SECTION: Recent System Logs & Quick Metrics -->
-                    <div class="bg-white p-6 rounded-2xl border border-[#EAEAEA] shadow-sm hover:shadow-md transition-all duration-300">
+                    <div class="bg-white p-4 sm:p-6 rounded-2xl border border-[#EAEAEA] shadow-sm hover:shadow-md transition-all duration-300">
                         <div class="flex items-center justify-between mb-4">
                             <h3 class="text-lg font-bold text-[#222222]">Recent System Activity</h3>
                             <span class="text-xs text-gray-400 font-medium">Live Feed</span>
@@ -495,7 +502,7 @@
                     
                     <!-- 6. UPCOMING INTERVIEWS -->
                     <!-- 6. UPCOMING INTERVIEWS -->
-<div class="bg-white p-6 rounded-2xl border border-[#EAEAEA] shadow-sm hover:shadow-md transition-all duration-300">
+<div class="bg-white p-4 sm:p-6 rounded-2xl border border-[#EAEAEA] shadow-sm hover:shadow-md transition-all duration-300">
     <div class="flex items-center justify-between mb-5">
         <h3 class="text-lg font-bold text-[#222222]">Upcoming Interviews</h3>
     </div>
@@ -510,7 +517,7 @@
     </div>
 </div>    
                     <!-- 7. EMPLOYEE STRUCTURE CHART -->
-                    <div class="bg-white p-6 rounded-2xl border border-[#EAEAEA] shadow-sm hover:shadow-md transition-all duration-300 flex flex-col justify-between">
+                    <div class="bg-white p-4 sm:p-6 rounded-2xl border border-[#EAEAEA] shadow-sm hover:shadow-md transition-all duration-300 flex flex-col justify-between">
                         <h3 class="text-lg font-bold text-[#222222] mb-4">Employee Structure</h3>
                         
                         <div class="relative w-48 h-48 mx-auto my-2 flex items-center justify-center transform hover:scale-105 transition-transform duration-500">
@@ -556,7 +563,7 @@
 
     <!-- MODALS CONTAINER -->
     <div id="profileModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
-        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-[#EAEAEA]">
+        <div class="bg-white rounded-3xl max-w-md w-full max-h-[90vh] overflow-y-auto p-4 sm:p-6 shadow-2xl border border-[#EAEAEA]">
             <div class="flex items-center justify-between pb-4 border-b border-[#EAEAEA]">
                 <h3 class="text-base font-bold text-[#222222]">My Profile Details</h3>
                 <button onclick="closeModal('profileModal')" class="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center text-gray-500 hover:bg-gray-200">
@@ -575,7 +582,7 @@
                 </div>
                 <div class="flex justify-between py-1 border-b border-gray-200/60">
                     <span class="text-gray-500">Email Address</span>
-                    <span class="font-bold text-[#222222]">tanya.dua@clickormedia.co.in</span>
+                    <span class="font-bold text-[#222222] break-all text-right">tanya.dua@clickormedia.co.in</span>
                 </div>
                 <div class="flex justify-between py-1 border-b border-gray-200/60">
                     <span class="text-gray-500">Phone Number</span>
@@ -664,6 +671,14 @@
 
     <!-- Scripts -->
     <script>
+        function toggleMobileSidebar() {
+    const sidebar = document.getElementById('mobileSidebar');
+    if (sidebar) {
+        sidebar.classList.toggle('-translate-x-full');
+    }
+}
+    
+        
         function toggleDropdown(event, dropdownId) {
             event.stopPropagation();
             ['mailDropdown', 'notifDropdown', 'profileDropdown'].forEach(id => {
