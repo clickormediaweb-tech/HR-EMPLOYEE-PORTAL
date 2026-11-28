@@ -51,7 +51,7 @@
 <body class="bg-[#F4F5F7] min-h-screen flex text-[#222222] overflow-x-hidden" onclick="closeAllDropdowns(event)">
 
     <!-- 1. LEFT SIDEBAR (Employee ESS Navigation) -->
-    <aside class="w-72 bg-white border-r border-[#EAEAEA] flex flex-col justify-between hidden md:flex shrink-0 select-none h-screen sticky top-0 z-30 shadow-sm transition-all duration-300">
+    <aside id="mobileSidebar" class="fixed inset-y-0 left-0 transform -translate-x-full md:translate-x-0 md:sticky md:top-0 w-72 bg-white border-r border-[#EAEAEA] flex flex-col justify-between shrink-0 select-none h-screen z-50 shadow-2xl md:shadow-sm transition-transform duration-300 ease-in-out">
         <div class="flex flex-col h-full">
             <!-- Logo / Title -->
             <div class="px-8 pt-8 pb-6 flex items-center gap-3.5">
@@ -111,13 +111,17 @@
     <div class="flex-1 flex flex-col min-w-0 overflow-hidden">
         
         <!-- 2. TOP HEADER -->
-        <header class="bg-white/80 backdrop-blur-md border-b border-[#EAEAEA] h-20 px-8 flex items-center justify-between shrink-0 sticky top-0 z-20 shadow-sm">
-            <div class="flex items-center gap-3">
-                <h3 class="text-base font-bold text-[#222222]">Employee Profile Details <span class="text-xs font-semibold text-blue-600 bg-blue-50 px-2.5 py-1 rounded-lg ml-2"><i class="fa-solid fa-laptop-code mr-1"></i> Software Engineering</span></h3>
+        <header class="bg-white/80 backdrop-blur-md border-b border-[#EAEAEA] h-16 md:h-20 px-3 sm:px-5 md:px-8 flex items-center justify-between gap-2 shrink-0 sticky top-0 z-20 shadow-sm w-full box-border">
+            <div class="flex items-center gap-3 min-w-0 flex-1">
+    <button onclick="toggleMobileSidebar()"
+        class="md:hidden w-10 h-10 shrink-0 rounded-xl bg-gray-100 flex items-center justify-center text-[#222222]">
+        <i class="fa-solid fa-bars text-lg"></i>
+    </button>
+                <h3 class="text-xs sm:text-base font-bold text-[#222222] whitespace-nowrap">Employee Profile Details <span class="hidden sm:inline-flex text-xs font-semibold text-blue-600 bg-blue-50 px-2.5 py-1 rounded-lg ml-2"><i class="fa-solid fa-laptop-code mr-1"></i> Software Engineering</span></h3>
             </div>
 
             <!-- Right Actions & User Profile -->
-            <div class="flex items-center gap-5">
+            <div class="flex items-center gap-1 sm:gap-3 md:gap-5 ml-auto shrink-0">
                 
                 <!-- Notification Bell -->
                 <div class="relative">
@@ -127,7 +131,7 @@
                     </button>
 
                     <!-- Notification Panel -->
-                    <div id="notificationDropdown" class="hidden absolute right-0 mt-3 w-80 bg-white rounded-3xl shadow-2xl border border-[#EAEAEA] p-4 z-50 space-y-3 text-xs">
+                    <div id="notificationDropdown" class="hidden absolute right-0 mt-3 w-[calc(100vw-24px)] sm:w-80 bg-white rounded-3xl shadow-2xl border border-[#EAEAEA] p-4 z-50 space-y-3 text-xs">
                         <div class="flex items-center justify-between border-b border-gray-100 pb-2.5">
                             <h4 class="font-bold text-[#222222] text-sm">Notifications</h4>
                             <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-50 text-blue-600">1 New</span>
@@ -149,7 +153,7 @@
                 <!-- User Profile Dropdown -->
                 <div class="relative">
                     <div onclick="toggleProfileDropdown(event)" class="flex items-center gap-3 cursor-pointer group p-1.5 rounded-xl hover:bg-gray-50 transition-all">
-                        <div class="text-right">
+                        <div class="hidden sm:block text-right">
     <h4 id="empProfileName" class="text-sm font-bold text-[#222222] group-hover:text-blue-600 transition-colors">Employee User</h4>
     <p id="headerDesignation" class="text-xs text-blue-600 font-medium">Software Engineering</p>
 </div><img src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=100&h=100&fit=crop&crop=faces" alt="Avatar" class="w-10 h-10 rounded-full object-cover border-2 border-blue-400 shadow-md">
@@ -157,7 +161,7 @@
                     </div>
 
                     <!-- Profile Dropdown Panel -->
-                    <div id="profileDropdown" class="hidden absolute right-0 mt-3 w-72 bg-white rounded-3xl shadow-2xl border border-[#EAEAEA] p-3.5 z-50 space-y-1 text-xs">
+                    <div id="profileDropdown" class="hidden absolute right-0 mt-3 w-[calc(100vw-24px)] sm:w-72 bg-white rounded-3xl shadow-2xl border border-[#EAEAEA] p-3.5 z-50 space-y-1 text-xs">
                         <div class="px-3 py-3 border-b border-gray-100 mb-1.5 flex items-center gap-3">
                             <img src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=100&h=100&fit=crop&crop=faces" class="w-11 h-11 rounded-full object-cover ring-2 ring-blue-100">
                             <div>
@@ -192,10 +196,10 @@
         </header>
 
         <!-- PAGE CONTENT CONTAINER -->
-        <main class="flex-1 overflow-y-auto p-8 space-y-6">
+        <main class="flex-1 min-w-0 overflow-y-auto p-3 sm:p-5 md:p-8 space-y-4 md:space-y-6">
             
             <!-- PROFILE HERO BANNER -->
-            <div class="bg-gradient-to-r from-blue-600 to-indigo-700 text-white p-8 rounded-3xl shadow-lg flex flex-col md:flex-row items-center justify-between gap-6 relative overflow-hidden">
+            <div class="bg-gradient-to-r from-blue-600 to-indigo-700 text-white p-4 sm:p-8 rounded-3xl shadow-lg flex flex-col md:flex-row items-center justify-between gap-6 relative overflow-hidden">
                 <div class="absolute -right-10 -bottom-10 opacity-10 text-9xl">
                     <i class="fa-solid fa-id-badge"></i>
                 </div>
@@ -221,7 +225,7 @@
             <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
                 
                 <!-- Personal & Contact Info -->
-                <div class="bg-white p-6 rounded-3xl border border-[#EAEAEA] shadow-sm space-y-5 lg:col-span-2">
+                <div class="bg-white p-4 sm:p-6 rounded-3xl border border-[#EAEAEA] shadow-sm space-y-5 lg:col-span-2">
                     <div class="flex items-center justify-between border-b border-gray-100 pb-4">
                         <h3 class="text-base font-bold text-[#222222]"><i class="fa-solid fa-address-card text-blue-600 mr-2"></i> Personal & Contact Information</h3>
                         <button onclick="openEditModal()" class="px-3.5 py-1.5 bg-blue-50 hover:bg-blue-100 text-blue-700 font-bold rounded-xl text-xs transition-all cursor-pointer">
@@ -254,7 +258,7 @@
                 </div>
 
                 <!-- Employment & Bank Info -->
-                <div class="bg-white p-6 rounded-3xl border border-[#EAEAEA] shadow-sm space-y-5 lg:col-span-1">
+                <div class="bg-white p-4 sm:p-6 rounded-3xl border border-[#EAEAEA] shadow-sm space-y-5 lg:col-span-1">
                     <h3 class="text-base font-bold text-[#222222] border-b border-gray-100 pb-4"><i class="fa-solid fa-briefcase text-blue-600 mr-2"></i> Employment Details</h3>
 
                     <div class="space-y-4 text-xs">
@@ -284,7 +288,7 @@
 
     <!-- EDIT PROFILE MODAL -->
     <div id="editModal" class="hidden fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-        <div class="bg-white rounded-3xl shadow-2xl border border-[#EAEAEA] w-full max-w-lg p-6 space-y-4 text-xs">
+        <div class="bg-white rounded-3xl shadow-2xl border border-[#EAEAEA] w-full max-w-lg max-h-[90vh] overflow-y-auto p-4 sm:p-6 space-y-4 text-xs">
             <div class="flex items-center justify-between border-b border-gray-100 pb-3">
                 <h3 class="text-sm font-bold text-[#222222]">Edit Profile Information</h3>
                 <button onclick="closeEditModal()" class="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center text-gray-500 hover:bg-gray-200 transition-colors">
@@ -301,7 +305,7 @@
                     <label class="block font-bold text-gray-700 mb-1">Residential Address</label>
                     <textarea id="editAddress" rows="3" required class="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl font-medium text-gray-700 focus:outline-none resize-none"></textarea>
                 </div>
-                <div class="flex justify-end gap-3 pt-2">
+                <div class="flex flex-col-reverse sm:flex-row justify-end gap-3 pt-2">
                     <button type="button" onclick="closeEditModal()" class="px-4 py-2.5 bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold rounded-xl transition-colors">Cancel</button>
                     <button type="submit" class="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-extrabold rounded-xl shadow-md transition-all">Save Changes</button>
                 </div>
@@ -377,6 +381,14 @@
             alert("Profile information updated successfully!");
             closeEditModal();
         }
+
+        function toggleMobileSidebar() {
+    const sidebar = document.getElementById('mobileSidebar');
+
+    if (sidebar) {
+        sidebar.classList.toggle('-translate-x-full');
+    }
+}
 
         function toggleNotificationDropdown(event) {
             event.stopPropagation();
