@@ -104,7 +104,7 @@
 
     <!-- 1. LEFT SIDEBAR (Employee ESS Navigation) -->
 
-    <aside class="w-72 bg-white border-r border-[#EAEAEA] flex flex-col justify-between hidden md:flex shrink-0 select-none h-screen sticky top-0 z-30 shadow-sm transition-all duration-300">
+    <aside id="mobileSidebar" class="fixed inset-y-0 left-0 transform -translate-x-full md:translate-x-0 md:sticky md:top-0 w-72 bg-white border-r border-[#EAEAEA] flex flex-col justify-between shrink-0 select-none h-screen z-50 shadow-2xl md:shadow-sm transition-transform duration-300 ease-in-out">
 
         <div class="flex flex-col h-full">
 
@@ -225,9 +225,13 @@
         <!-- 2. TOP HEADER -->
 
 
-<header class="bg-white/80 backdrop-blur-md border-b border-[#EAEAEA] min-h-20 px-4 md:px-8 flex items-center shrink-0 sticky top-0 z-20 shadow-sm w-full box-border">
+<header class="bg-white/80 backdrop-blur-md border-b border-[#EAEAEA] h-16 md:h-20 px-3 sm:px-5 md:px-8 flex items-center justify-between gap-2 shrink-0 sticky top-0 z-20 shadow-sm w-full box-border">
 
 <div class="flex items-center gap-3 min-w-0 flex-1">
+    <button onclick="toggleMobileSidebar()"
+        class="md:hidden w-10 h-10 shrink-0 rounded-xl bg-gray-100 flex items-center justify-center text-[#222222]">
+        <i class="fa-solid fa-bars text-lg"></i>
+    </button>
 <h3 class="text-base font-bold text-[#222222]">My Payslips & Expenses 
 
     <span id="headerDeptDisplay" class="text-xs font-semibold text-blue-600 bg-blue-50 px-2.5 py-1 rounded-lg ml-2">
@@ -258,7 +262,7 @@
 
                     <!-- Notification Panel -->
 
-                    <div id="notificationDropdown" class="hidden absolute right-0 mt-3 w-80 bg-white rounded-3xl shadow-2xl border border-[#EAEAEA] p-4 z-50 space-y-3 text-xs">
+                    <div id="notificationDropdown" class="hidden absolute right-0 mt-3 w-[calc(100vw-24px)] sm:w-80 bg-white rounded-3xl shadow-2xl border border-[#EAEAEA] p-4 z-50 space-y-3 text-xs">
 
                         <div class="flex items-center justify-between border-b border-gray-100 pb-2.5">
 
@@ -318,7 +322,7 @@
 
                     <!-- Profile Dropdown Panel -->
 
-                    <div id="profileDropdown" class="hidden absolute right-0 mt-3 w-72 bg-white rounded-3xl shadow-2xl border border-[#EAEAEA] p-3.5 z-50 space-y-1 text-xs">
+                   <div id="profileDropdown" class="hidden absolute right-0 mt-3 w-[calc(100vw-24px)] sm:w-72 bg-white rounded-3xl shadow-2xl border border-[#EAEAEA] p-3.5 z-50 space-y-1 text-xs">
 
                         <div class="px-3 py-3 border-b border-gray-100 mb-1.5 flex items-center gap-3">
 
@@ -377,13 +381,13 @@
 
         <!-- PAGE CONTENT CONTAINER -->
 
-        <main class="flex-1 overflow-y-auto p-8 space-y-6">
+        <main class="flex-1 min-w-0 overflow-y-auto p-3 sm:p-5 md:p-8 space-y-4 md:space-y-6">
 
             
 
             <!-- SALARY & EXPENSE REIMBURSEMENT OVERVIEW CARDS -->
 
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6">
 
                 <div class="bg-white p-6 rounded-3xl border border-[#EAEAEA] shadow-sm flex items-center justify-between">
 
@@ -455,13 +459,13 @@
 
             <!-- EXPENSE SUBMISSION & PAYSLIP HISTORY SECTION -->
 
-            <div class="grid grid-cols-1 xl:grid-cols-3 gap-6 items-start">
+            <div class="grid grid-cols-1 xl:grid-cols-3 gap-4 md:gap-6 items-start">
 
                 
 
                 <!-- Add Expense Claim Form -->
 
-                <div class="bg-white p-6 rounded-3xl border border-[#EAEAEA] shadow-sm space-y-4 xl:col-span-1">
+                <div class="bg-white p-4 sm:p-6 rounded-3xl border border-[#EAEAEA] shadow-sm space-y-4 xl:col-span-1">
 
                     <h3 class="text-base font-bold text-[#222222]"><i class="fa-solid fa-receipt text-amber-600 mr-2"></i> Add Company Expense</h3>
 
@@ -511,7 +515,7 @@
 
                 <div class="bg-white rounded-3xl border border-[#EAEAEA] shadow-sm xl:col-span-2 overflow-hidden">
 
-                    <div class="p-6 border-b border-gray-100 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+                    <div class="p-4 sm:p-6 border-b border-gray-100 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
 
                         <div>
 
@@ -578,7 +582,7 @@
     
 <!-- EMPLOYEE PROFILE MODAL -->
 <div id="employeeProfileModal" class="hidden fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl shadow-2xl border border-[#EAEAEA] w-full max-w-lg p-6 space-y-5 text-xs">
+    <div class="bg-white rounded-3xl shadow-2xl border border-[#EAEAEA] w-full max-w-lg max-h-[90vh] overflow-y-auto p-4 sm:p-6 space-y-5 text-xs">
 
         <div class="flex items-center justify-between border-b border-gray-100 pb-3">
             <h3 class="text-sm font-bold text-[#222222]">Employee Profile Details</h3>
@@ -614,7 +618,7 @@
             </div>
         </div>
 
-        <div class="grid grid-cols-2 gap-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
                 <span class="text-gray-400 block">Email</span>
                 <span id="profileModalEmail" class="font-bold text-gray-800">-</span>
@@ -832,6 +836,14 @@ calculatedNetPayout = Math.max(
             alert(`Expense claim of ₹${amount.toLocaleString()} for "${title}" successfully submitted and added to your upcoming salary calculation!`);
             event.target.reset();
         }
+
+        function toggleMobileSidebar() {
+    const sidebar = document.getElementById('mobileSidebar');
+
+    if (sidebar) {
+        sidebar.classList.toggle('-translate-x-full');
+    }
+}
 
         function toggleNotificationDropdown(event) {
             event.stopPropagation();
