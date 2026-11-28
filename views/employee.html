@@ -282,13 +282,15 @@
                             <!-- Former Staff / Ex-Employees Render -->
                             <% exEmployees.forEach((emp, index) => { %>
                                 <tr class="hover:bg-amber-50/40 transition-all duration-200 employee-row former-row" data-name="<%= emp.name %>" data-email="<%= emp.email %>" data-dept="<%= emp.department %>" data-role="<%= emp.designation %>" style="display: none;">
-                                    <td class="py-3.5 px-4 flex items-center gap-3">
-                                        <img src="<%= emp.avatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=80&h=80&fit=crop&crop=faces' %>" class="w-10 h-10 rounded-full object-cover ring-2 ring-gray-100 shadow-sm" alt="<%= emp.name %>">
-                                        <div>
-                                            <h5 class="font-bold text-[#222222]"><%= emp.name %></h5>
-                                            <p class="text-xs text-gray-500"><%= emp.email %></p>
-                                        </div>
-                                    </td>
+                                    <td class="py-3.5 px-4">
+    <div class="flex items-center gap-3 min-w-[220px]">
+        <img src="<%= emp.avatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=80&h=80&fit=crop&crop=faces' %>" class="w-10 h-10 rounded-full object-cover ring-2 ring-gray-100 shadow-sm shrink-0" alt="<%= emp.name %>">
+        <div class="min-w-0">
+            <h5 class="font-bold text-[#222222]"><%= emp.name %></h5>
+            <p class="text-xs text-gray-500"><%= emp.email %></p>
+        </div>
+    </div>
+</td>
                                     <td class="py-3.5 px-4 text-gray-600 font-medium"><%= emp.department %></td>
                                     <td class="py-3.5 px-4 text-gray-600"><%= emp.designation %></td>
                                     <td class="py-3.5 px-4">
@@ -342,7 +344,7 @@
                 <h5 class="text-xs font-black text-[#222222] uppercase tracking-wider">Submitted Credentials & Bank Vault</h5>
                 <div class="space-y-2">
                     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 p-3 rounded-xl bg-gray-50 border border-[#EAEAEA] text-xs">
-                        <div class="flex items-center gap-2.5">
+                        <div class="flex items-center gap-2.5 min-w-0 flex-1">
                             <i class="fa-solid fa-graduation-cap text-amber-500 text-base"></i>
                             <div>
                                 <p class="font-bold text-[#222222]">10th & 12th Board Marksheets.pdf</p>
@@ -355,8 +357,8 @@
                         </div>
                     </div>
 
-                    <div class="flex items-center justify-between p-3 rounded-xl bg-gray-50 border border-[#EAEAEA] text-xs">
-                        <div class="flex items-center gap-2.5">
+                    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 p-3 rounded-xl bg-gray-50 border border-[#EAEAEA] text-xs">
+                        <div class="flex items-center gap-2.5 min-w-0 flex-1">
                             <i class="fa-solid fa-university text-indigo-500 text-base"></i>
                             <div>
                                 <p class="font-bold text-[#222222]">College Degree & Semester Marksheets.pdf</p>
@@ -369,8 +371,8 @@
                         </div>
                     </div>
 
-                    <div class="flex items-center justify-between p-3 rounded-xl bg-gray-50 border border-[#EAEAEA] text-xs">
-                        <div class="flex items-center gap-2.5">
+                    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 p-3 rounded-xl bg-gray-50 border border-[#EAEAEA] text-xs">
+                        <div class="flex items-center gap-2.5 min-w-0 flex-1">
                             <i class="fa-solid fa-file-signature text-blue-500 text-base"></i>
                             <div>
                                 <p class="font-bold text-[#222222]">Previous_Job_Relieving_Letter.pdf</p>
@@ -383,8 +385,8 @@
                         </div>
                     </div>
 
-                    <div class="flex items-center justify-between p-3 rounded-xl bg-gray-50 border border-[#EAEAEA] text-xs">
-                        <div class="flex items-center gap-2.5">
+                    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 p-3 rounded-xl bg-gray-50 border border-[#EAEAEA] text-xs">
+                        <div class="flex items-center gap-2.5 min-w-0 flex-1">
                             <i class="fa-solid fa-file-invoice-dollar text-emerald-500 text-base"></i>
                             <div>
                                 <p class="font-bold text-[#222222]">Last_3_Months_Pay_Slips.pdf</p>
@@ -397,8 +399,8 @@
                         </div>
                     </div>
 
-                    <div class="flex items-center justify-between p-3 rounded-xl bg-gray-50 border border-[#EAEAEA] text-xs">
-                        <div class="flex items-center gap-2.5">
+                    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 p-3 rounded-xl bg-gray-50 border border-[#EAEAEA] text-xs">
+                        <div class="flex items-center gap-2.5 min-w-0 flex-1">
                             <i class="fa-solid fa-building-columns text-purple-500 text-base"></i>
                             <div>
                                 <p class="font-bold text-[#222222]">Cancelled_Cheque_Bank_Details.pdf</p>
