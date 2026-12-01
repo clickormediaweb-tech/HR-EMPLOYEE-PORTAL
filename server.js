@@ -152,43 +152,71 @@ function calculateMonthlyLeave(payrollRec, allLeaves, year, month) {
         leave.endDate
     );
 
-    function usageForMonth(y, m) {
-        const range = monthRange(y, m);
-        let fullDays = 0;
-        let halfDays = 0;
+    
+function usageForMonth(y, m) {
+    const range = monthRange(y, m);
+    let fullDays = 0;
+    let halfDays = 0;
 
-        for (const leave of approvedLeaves) {
-            const start = String(leave.startDate).slice(0, 10);
-            const end = String(leave.endDate).slice(0, 10);
+    // Approved employee leave applications
+    for (const leave of approvedLeaves) {
+        const start = String(leave.startDate).slice(0, 10);
+        const end = String(leave.endDate).slice(0, 10);
 
-            const overlapStart =
-                start > range.start ? start : range.start;
-            const overlapEnd =
-                end < range.end ? end : range.end;
+        const overlapStart =
+            start > range.start ? start : range.start;
+        const overlapEnd =
+            end < range.end ? end : range.end;
 
-            if (overlapStart > overlapEnd) continue;
+        if (overlapStart > overlapEnd) continue;
 
-            const days = countWorkingDays(overlapStart, overlapEnd);
+        const days = countWorkingDays(overlapStart, overlapEnd);
 
-            const isHalfDay =
-                /half.?day/i.test(
-                    `${leave.duration || ""} ${leave.dayType || ""} ${leave.type || ""}`
-                );
+        const isHalfDay = /half.?day/i.test(
+            `${leave.duration || ""} ${leave.dayType || ""} ${leave.type || ""}`
+        );
 
-            if (isHalfDay) {
-                halfDays += days > 0 ? 0.5 : 0;
-            } else {
-                fullDays += days;
-            }
+        if (isHalfDay) {
+            halfDays += days > 0 ? 0.5 : 0;
+        } else {
+            fullDays += days;
         }
-
-        return {
-            fullDays,
-            halfDays,
-            total: fullDays + halfDays
-        };
     }
 
+    // HR-entered manual leave logs are automatically approved
+    const manualLogs = Array.isArray(payrollRec.leaveLogs)
+        ? payrollRec.leaveLogs
+        : [];
+
+    for (const log of manualLogs) {
+        const date = String(log.date || "").slice(0, 10);
+
+        if (!date || date < range.start || date > range.end) {
+            continue;
+        }
+
+        const workingDay = countWorkingDays(date, date);
+        if (workingDay === 0) continue;
+
+        const isHalfDay = /half.?day/i.test(
+            String(log.type || "")
+        );
+
+        if (isHalfDay) {
+            halfDays += 0.5;
+        } else {
+            fullDays += 1;
+        }
+    }
+
+    return {
+        fullDays,
+        halfDays,
+        total: fullDays + halfDays
+    };
+}
+
+    
     let usedBeforeMonth = 0;
 
     for (
@@ -223,7 +251,9 @@ function calculateMonthlyLeave(payrollRec, allLeaves, year, month) {
         ),
         balance
     };
-} // Safe Reader
+}
+
+
 
 function calculateMonthlyAbsences(
     employee,
