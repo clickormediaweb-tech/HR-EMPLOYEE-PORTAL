@@ -1617,64 +1617,64 @@ async function editPayrollStatus(id) {
         
 
         function openAttendanceModal(id) {
+    const rec = payrollRecords.find(r => r.id === id);
+    if (!rec) return;
 
-            let rec = payrollRecords.find(r => r.id === id);
+    document.getElementById('manualLeaveEmpId').value = rec.id;
+    document.getElementById('attModalTitle').innerText =
+        `Leave Logs & Attendance: ${rec.name}`;
 
-            if(rec) {
+    const logTbody = document.getElementById('leaveLogTableBody');
+    logTbody.innerHTML = "";
 
-                document.getElementById('manualLeaveEmpId').value = rec.id;
+    const selectedMonth = document.getElementById('payrollMonth').value;
 
-                document.getElementById('attModalTitle').innerText = `Leave Logs & Attendance: ${rec.name}`;
+    const monthlyLogs = (rec.leaveLogs || [])
+        .map((log, originalIndex) => ({ ...log, originalIndex }))
+        .filter(log =>
+            String(log.date || '').slice(0, 7) === selectedMonth
+        );
 
-                
+    if (monthlyLogs.length === 0) {
+        logTbody.innerHTML = `
+            <tr>
+                <td colspan="4" class="py-3 px-3 text-center text-gray-400">
+                    No leaves logged for this month.
+                </td>
+            </tr>`;
+    } else {
+        monthlyLogs.forEach(log => {
+            const typeColor = String(log.type || '').includes('Paid')
+                ? 'text-emerald-700 bg-emerald-50'
+                : 'text-rose-700 bg-rose-50';
 
-                let logTbody = document.getElementById('leaveLogTableBody');
+            logTbody.innerHTML += `
+                <tr class="hover:bg-gray-50">
+                    <td class="py-2.5 px-3 font-bold text-gray-800">
+                        ${log.date || '--'}
+                    </td>
+                    <td class="py-2.5 px-3">
+                        <span class="px-2 py-0.5 rounded-md text-[10px] font-bold ${typeColor}">
+                            ${log.type || '--'}
+                        </span>
+                    </td>
+                    <td class="py-2.5 px-3 text-gray-600 font-medium">
+                        ${log.reason || '--'}
+                    </td>
+                    <td class="py-2.5 px-3 text-right">
+                        <button
+                            onclick="deleteLeaveLog(${rec.id}, ${log.originalIndex})"
+                            class="w-7 h-7 inline-flex items-center justify-center text-rose-600 bg-rose-50 hover:bg-rose-100 rounded-lg transition-colors cursor-pointer"
+                            title="Delete Leave Log">
+                            <i class="fa-solid fa-trash text-[10px]"></i>
+                        </button>
+                    </td>
+                </tr>`;
+        });
+    }
 
-                logTbody.innerHTML = "";
-
-
-
-                if (!rec.leaveLogs || rec.leaveLogs.length === 0) {
-
-                    logTbody.innerHTML = `<tr><td colspan="4" class="py-3 px-3 text-center text-gray-400">No leaves logged yet.</td></tr>`;
-
-                } else {
-
-                    rec.leaveLogs.forEach((log, index) => {
-
-                        let typeColor = log.type.includes('Paid') ? 'text-emerald-700 bg-emerald-50' : 'text-rose-700 bg-rose-50';
-
-                        logTbody.innerHTML += `
-
-                            <tr class="hover:bg-gray-50">
-
-                                <td class="py-2.5 px-3 font-bold text-gray-800">${log.date}</td>
-
-                                <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded-md text-[10px] font-bold ${typeColor}">${log.type}</span></td>
-
-                                <td class="py-2.5 px-3 text-gray-600 font-medium">${log.reason}</td>
-
-                                <td class="py-2.5 px-3 text-right">
-
-                                    <button onclick="deleteLeaveLog(${rec.id}, ${index})" class="w-7 h-7 inline-flex items-center justify-center text-rose-600 bg-rose-50 hover:bg-rose-100 rounded-lg transition-colors cursor-pointer" title="Delete Leave Log"><i class="fa-solid fa-trash text-[10px]"></i></button>
-
-                                </td>
-
-                            </tr>
-
-                        `;
-
-                    });
-
-                }
-
-
-
-                document.getElementById('attendanceModal').classList.remove('hidden');
-
-            }
-
-        }
+    document.getElementById('attendanceModal').classList.remove('hidden');
+}
 
 
 
