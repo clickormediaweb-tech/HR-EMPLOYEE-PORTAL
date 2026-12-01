@@ -784,12 +784,19 @@ const absentCount = Math.max(
         }
 
         function openModal(index) {
-            selectedLogIndex = index;
-            document.getElementById('vaultMonthSelect').value = "9"; // October
-            document.getElementById('vaultYearSelect').value = "2026";
-            regenerateMonthlyVault();
-            document.getElementById('attendanceModal').classList.remove('hidden');
-        }
+    selectedLogIndex = index;
+
+    const today = new Date();
+
+    document.getElementById('vaultMonthSelect').value =
+        String(today.getMonth());
+
+    document.getElementById('vaultYearSelect').value =
+        String(today.getFullYear());
+
+    regenerateMonthlyVault();
+    document.getElementById('attendanceModal').classList.remove('hidden');
+}
 
         function regenerateMonthlyVault() {
             if (selectedLogIndex === null) return;
