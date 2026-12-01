@@ -1520,6 +1520,33 @@ const filteredPayroll = db.payroll
             unpaidLeaves: leave.unpaid,
             unpaidHalfDays: leave.unpaidHalfDays,
             calculatedLeaveBalance: leave.balance,
+            approvedLeaveLogs: (db.leaves || [])
+    .filter(leave => {
+        if (
+            String(leave.status || '').toUpperCase() !== 'APPROVED' ||
+            String(leave.name || '').trim().toLowerCase() !==
+                String(rec.name || '').trim().toLowerCase()
+        ) {
+            return false;
+        }
+
+        const start = String(leave.startDate || '').slice(0, 10);
+        const end = String(leave.endDate || '').slice(0, 10);
+        const monthStart = `${year}-${String(month).padStart(2, '0')}-01`;
+        const monthEnd = `${year}-${String(month).padStart(2, '0')}-${new Date(year, month, 0).getDate()}`;
+
+        return start && end && start <= monthEnd && end >= monthStart;
+    })
+    .map(leave => ({
+        id: leave.id,
+        name: leave.name,
+        startDate: leave.startDate,
+        endDate: leave.endDate,
+        type: leave.type,
+        duration: leave.duration,
+        reason: leave.reason,
+        status: leave.status
+    })),
             absentDays: absence.absentDays,
             absentDates: absence.absentDates
         };
