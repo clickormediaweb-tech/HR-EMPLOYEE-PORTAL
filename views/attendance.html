@@ -809,52 +809,224 @@ const absentCount = Math.max(
             let historyBody = document.getElementById('monthlyLogsTableBody');
             historyBody.innerHTML = "";
 
-            // --- STRICT MONTH & YEAR FILTERING FOR VAULT ---
-     let selectedEmail = (log.email || '').trim().toLowerCase();
+            // --- MATCH EMPLOYEE PORTAL ATTENDANCE LOGIC ---
 
-let empHistory = attendanceLogs.filter(l => {
-    const currentEmail = (l.email || '').trim().toLowerCase();
+const selectedEmail = (log.email || '').trim().toLowerCase();
+const selectedName = (log.name || '').trim().toLowerCase();
 
-    if (!selectedEmail || currentEmail !== selectedEmail) return false;
-    if (!l.date) return false;
+Promise.all([
+    fetch('/api/holidays').then(res => res.json()).catch(() => []),
+    fetch('/api/settings').then(res => res.json()).catch(() => ({}))
+]).then(([holidayData, settingsData]) => {
 
-    const logDate = new Date(l.date + 'T00:00:00');
+    const holidays = Array.isArray(holidayData)
+        ? holidayData
+        : (holidayData.holidays || []);
 
-    return !isNaN(logDate.getTime()) &&
-        logDate.getMonth() === monthIndex &&
-        logDate.getFullYear() === year;
+    const shiftEndTime =
+        settingsData.settings?.shiftEndTime || '06:00 PM';
+
+    function isValidPunch(value) {
+    return !!value &&
+        !['--:--', 'pending'].includes(
+            String(value).trim().toLowerCase()
+        );
+}
+
+    function getDateKey(date) {
+        const y = date.getFullYear();
+        const m = String(date.getMonth() + 1).padStart(2, '0');
+        const d = String(date.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+    }
+
+    function isShiftOver() {
+        const match = shiftEndTime.match(/^(\d{1,2}):(\d{2})\s*(AM|PM)$/i);
+
+        if (!match) return true;
+
+        let hours = parseInt(match[1]);
+        const minutes = parseInt(match[2]);
+        const period = match[3].toUpperCase();
+
+        if (period === 'PM' && hours !== 12) hours += 12;
+        if (period === 'AM' && hours === 12) hours = 0;
+
+        const shiftMinutes = hours * 60 + minutes;
+        const now = new Date();
+        const currentMinutes = now.getHours() * 60 + now.getMinutes();
+
+        return currentMinutes >= shiftMinutes;
+    }
+
+    const today = new Date();
+    const isCurrentMonth =
+        monthIndex === today.getMonth() &&
+        year === today.getFullYear();
+
+    const isFutureMonth =
+        year > today.getFullYear() ||
+        (year === today.getFullYear() &&
+            monthIndex > today.getMonth());
+
+    const lastDay = new Date(year, monthIndex + 1, 0).getDate();
+
+    const endDay = isFutureMonth
+        ? 0
+        : (isCurrentMonth ? today.getDate() : lastDay);
+
+    const rows = [];
+
+    for (let day = 1; day <= endDay; day++) {
+
+        const date = new Date(year, monthIndex, day);
+        const dateKey = getDateKey(date);
+
+        // Sundays are excluded, just like the Employee Portal.
+        if (date.getDay() === 0) continue;
+
+        // Find attendance records for this employee and date.
+        const dayRecords = attendanceLogs.filter(item => {
+            const email = (item.email || '').trim().toLowerCase();
+            return email === selectedEmail &&
+    String(item.date || '').slice(0, 10) === dateKey;
+        });
+
+        // Prefer a record containing both punches.
+        dayRecords.sort((a, b) => {
+            const aComplete =
+                isValidPunch(a.checkInTime) &&
+                isValidPunch(a.checkOutTime);
+
+            const bComplete =
+                isValidPunch(b.checkInTime) &&
+                isValidPunch(b.checkOutTime);
+
+            return Number(bComplete) - Number(aComplete);
+        });
+
+        const item = dayRecords[0] || {};
+
+        const holiday = holidays.find(h =>
+    String(h.date || '').slice(0, 10) === dateKey
+);
+
+        const approvedLeave = leaveLogs.find(leave => {
+            const status = (leave.status || '').toUpperCase();
+
+            const leaveEmail = (
+                leave.email || leave.employeeEmail || ''
+            ).trim().toLowerCase();
+
+            const leaveName = (
+                leave.name || leave.employeeName || ''
+            ).trim().toLowerCase();
+
+            const matchesEmployee = leaveEmail
+                ? leaveEmail === selectedEmail
+                : leaveName === selectedName;
+
+            const startDate = leave.startDate || '';
+            const endDate = leave.endDate || startDate;
+
+            return status === 'APPROVED' &&
+                matchesEmployee &&
+                dateKey >= startDate &&
+                dateKey <= endDate;
+        });
+
+        let status = 'ABSENT';
+        let statusLabel = 'ABSENT';
+        let statusClass = 'text-rose-700 bg-rose-50';
+
+        if (holiday) {
+            status = 'HOLIDAY';
+            statusLabel = holiday.name || 'Company Holiday';
+            statusClass = 'text-purple-700 bg-purple-50';
+
+        } else if (approvedLeave) {
+            status = 'LEAVE';
+            statusLabel = 'LEAVE';
+            statusClass = 'text-purple-700 bg-purple-50';
+
+        } else if (
+            isCurrentMonth &&
+            dateKey === getDateKey(today) &&
+            !isShiftOver()
+        ) {
+            status = 'IN PROGRESS';
+            statusLabel = 'IN PROGRESS';
+            statusClass = 'text-blue-700 bg-blue-50';
+
+        } else if (
+            isValidPunch(item.checkInTime) &&
+            isValidPunch(item.checkOutTime)
+        ) {
+            if ((item.status || '').toLowerCase() === 'late') {
+                status = 'LATE';
+                statusLabel = 'LATE IN';
+                statusClass = 'text-amber-700 bg-amber-50';
+            } else {
+                status = 'PRESENT';
+                statusLabel = 'PRESENT';
+                statusClass = 'text-emerald-700 bg-emerald-50';
+            }
+        }
+
+        const checkIn = item.checkInTime || '--:--';
+        const checkOut = item.checkOutTime || '--:--';
+
+        const checkInLocation = item.checkInLoc || 'Office Headquarters';
+        const checkOutLocation = item.checkOutLoc || 'Office Headquarters';
+
+        historyBody.innerHTML += `
+            <tr>
+                <td class="p-3 font-semibold text-gray-700">
+                    ${dateKey}
+                </td>
+
+                <td class="p-3 text-gray-600">
+                    ${checkIn}
+                    <span class="text-[10px] text-gray-400 block">
+                        ${status === 'LEAVE' || status === 'ABSENT' || status === 'HOLIDAY'
+                            ? '--'
+                            : checkInLocation}
+                    </span>
+                </td>
+
+                <td class="p-3 text-gray-600">
+                    ${checkOut}
+                    <span class="text-[10px] text-gray-400 block">
+                        ${status === 'LEAVE' || status === 'ABSENT' || status === 'HOLIDAY'
+                            ? '--'
+                            : checkOutLocation}
+                    </span>
+                </td>
+
+                <td class="p-3">
+                    <span class="px-2 py-0.5 text-[10px] font-bold ${statusClass} rounded">
+                        ${statusLabel}
+                    </span>
+                </td>
+            </tr>
+        `;
+    }
+
+    if (rows.length === 0 && historyBody.innerHTML === '') {
+        historyBody.innerHTML = `
+            <tr>
+                <td colspan="4" class="p-4 text-center text-gray-400">
+                    No attendance records found for ${monthNames[monthIndex]} ${year}.
+                </td>
+            </tr>
+        `;
+    }
+
+}).catch(error => {
+    console.error('Error generating employee attendance history:', error);
 });
 
-            if (empHistory.length === 0) {
-                historyBody.innerHTML = `<tr><td colspan="4" class="p-4 text-center text-gray-400">No punch records found for ${monthNames[monthIndex]} ${year}.</td></tr>`;
-                return;
-            }
-
-                       empHistory.forEach(item => {
-                let itemStatus = (item.status || 'Absent').toLowerCase();
-
-                let statusSpan = '';
-
-                if (itemStatus === 'on time') {
-                    statusSpan = `<span class="px-2 py-0.5 text-[10px] font-bold text-emerald-700 bg-emerald-50 rounded">ON TIME</span>`;
-                } else if (itemStatus === 'late') {
-                    statusSpan = `<span class="px-2 py-0.5 text-[10px] font-bold text-amber-700 bg-amber-50 rounded">LATE</span>`;
-                } else if (itemStatus === 'absent') {
-                    statusSpan = `<span class="px-2 py-0.5 text-[10px] font-bold text-rose-700 bg-rose-50 rounded">ABSENT</span>`;
-                } else {
-                    statusSpan = `<span class="px-2 py-0.5 text-[10px] font-bold text-blue-700 bg-blue-50 rounded">${itemStatus.toUpperCase()}</span>`;
-                }
-
-                historyBody.innerHTML += `
-                    <tr>
-                        <td class="p-3 font-semibold text-gray-700">${item.date}</td>
-                        <td class="p-3 text-gray-600">${item.checkInTime || '--:--'} <span class="text-[10px] text-gray-400 block">${item.checkInLoc || '-'}</span></td>
-                        <td class="p-3 text-gray-600">${item.checkOutTime || '--:--'} <span class="text-[10px] text-gray-400 block">${item.checkOutLoc || '-'}</span></td>
-                        <td class="p-3">${statusSpan}</td>
-                    </tr>
-                `;
-            });
-        }
+}
         
 
         function closeModal() {
