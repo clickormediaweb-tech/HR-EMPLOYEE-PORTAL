@@ -830,28 +830,31 @@ let empHistory = attendanceLogs.filter(l => {
                 return;
             }
 
-           let itemStatus = (item.status || 'Absent').toLowerCase();
+                       empHistory.forEach(item => {
+                let itemStatus = (item.status || 'Absent').toLowerCase();
 
-let statusSpan = '';
+                let statusSpan = '';
 
-if (itemStatus === 'on time') {
-    statusSpan = `<span class="px-2 py-0.5 text-[10px] font-bold text-emerald-700 bg-emerald-50 rounded">ON TIME</span>`;
-} else if (itemStatus === 'late') {
-    statusSpan = `<span class="px-2 py-0.5 text-[10px] font-bold text-amber-700 bg-amber-50 rounded">LATE</span>`;
-} else if (itemStatus === 'absent') {
-    statusSpan = `<span class="px-2 py-0.5 text-[10px] font-bold text-rose-700 bg-rose-50 rounded">ABSENT</span>`;
-} else {
-    statusSpan = `<span class="px-2 py-0.5 text-[10px] font-bold text-blue-700 bg-blue-50 rounded">${itemStatus.toUpperCase()}</span>`;
-}
+                if (itemStatus === 'on time') {
+                    statusSpan = `<span class="px-2 py-0.5 text-[10px] font-bold text-emerald-700 bg-emerald-50 rounded">ON TIME</span>`;
+                } else if (itemStatus === 'late') {
+                    statusSpan = `<span class="px-2 py-0.5 text-[10px] font-bold text-amber-700 bg-amber-50 rounded">LATE</span>`;
+                } else if (itemStatus === 'absent') {
+                    statusSpan = `<span class="px-2 py-0.5 text-[10px] font-bold text-rose-700 bg-rose-50 rounded">ABSENT</span>`;
+                } else {
+                    statusSpan = `<span class="px-2 py-0.5 text-[10px] font-bold text-blue-700 bg-blue-50 rounded">${itemStatus.toUpperCase()}</span>`;
+                }
+
                 historyBody.innerHTML += `
                     <tr>
                         <td class="p-3 font-semibold text-gray-700">${item.date}</td>
-                        <td class="p-3 text-gray-600">${item.checkInTime} <span class="text-[10px] text-gray-400 block">${item.checkInLoc}</span></td>
-                        <td class="p-3 text-gray-600">${item.checkOutTime} <span class="text-[10px] text-gray-400 block">${item.checkOutLoc}</span></td>
+                        <td class="p-3 text-gray-600">${item.checkInTime || '--:--'} <span class="text-[10px] text-gray-400 block">${item.checkInLoc || '-'}</span></td>
+                        <td class="p-3 text-gray-600">${item.checkOutTime || '--:--'} <span class="text-[10px] text-gray-400 block">${item.checkOutLoc || '-'}</span></td>
                         <td class="p-3">${statusSpan}</td>
                     </tr>
                 `;
-                }
+            });
+        }
         
 
         function closeModal() {
