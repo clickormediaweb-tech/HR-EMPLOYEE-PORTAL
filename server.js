@@ -259,6 +259,7 @@ function calculateMonthlyAbsences(
     employee,
     attendanceRecords,
     approvedLeaves,
+    manualLeaveLogs,
     holidays,
     settings,
     year,
@@ -358,6 +359,12 @@ function calculateMonthlyAbsences(
         }
     }
 
+    const manualLeaveDates = new Set(
+    (Array.isArray(manualLeaveLogs) ? manualLeaveLogs : [])
+        .map(log => String(log.date || '').slice(0, 10))
+        .filter(date => date >= monthStart && date <= monthEnd)
+);
+
     const absentDates = [];
 
     for (
@@ -377,6 +384,7 @@ function calculateMonthlyAbsences(
         // Holidays and approved full-day leaves are not absences.
         if (holidayDates.has(dateString)) continue;
         if (approvedLeaveDates.has(dateString)) continue;
+        if (manualLeaveDates.has(dateString)) continue;
 
         // Do not count days before the employee joined.
         const joiningDate = parseJoiningDate(employee.joiningDate);
@@ -1524,14 +1532,15 @@ const filteredPayroll = db.payroll
         );
 
         const absence = calculateMonthlyAbsences(
-            rec,
-            db.attendance || [],
-            db.leaves || [],
-            db.holidays || [],
-            db.settings || {},
-            year,
-            month
-        );
+    rec,
+    db.attendance || [],
+    db.leaves || [],
+    rec.leaveLogs || [],
+    db.holidays || [],
+    db.settings || {},
+    year,
+    month
+);
 
         initializeSalaryHistory(rec);
 
