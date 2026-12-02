@@ -1132,31 +1132,60 @@ function closeModal(modalId) {
         });
     }
 }
-        function calculateDuration(inTime, outTime) {
-            if (!inTime || !outTime || outTime === '--:--') return 'Active';
-            try {
-                let parseTime = (timeStr) => {
-                    let parts = timeStr.split(' ');
-                    if (parts.length < 2) return 0;
-                    let [time, modifier] = parts;
-                    let timeParts = time.split(':').map(Number);
-                    let hours = timeParts[0] || 0;
-                    let minutes = timeParts[1] || 0;
-                    if (modifier === 'PM' && hours < 12) hours += 12;
-                    if (modifier === 'AM' && hours === 12) hours = 0;
-                    return hours * 60 + minutes;
-                };
+        
+function calculateDuration(inTime, outTime) {
+    if (!inTime || !outTime || outTime === '--:--') {
+        return 'Active';
+    }
 
-                let diffMins = parseTime(outTime) - parseTime(inTime);
-                if (diffMins < 0) diffMins += 24 * 60;
-               
-                let h = Math.floor(diffMins / 60);
-                let m = diffMins % 60;
-                return `${h}h ${m}m`;
-            } catch (e) {
-                return '0h 0m';
+    try {
+        const parseTime = (timeStr) => {
+            const parts = String(timeStr).trim().split(/\s+/);
+
+            if (parts.length < 2) return null;
+
+            const [time, modifier] = parts;
+            const timeParts = time.split(':').map(Number);
+
+            let hours = timeParts[0];
+            const minutes = timeParts[1];
+            const period = modifier.toUpperCase();
+
+            if (
+                !Number.isFinite(hours) ||
+                !Number.isFinite(minutes) ||
+                !['AM', 'PM'].includes(period) ||
+                hours < 1 || hours > 12 ||
+                minutes < 0 || minutes > 59
+            ) {
+                return null;
             }
-        }
+
+            if (period === 'PM' && hours < 12) hours += 12;
+            if (period === 'AM' && hours === 12) hours = 0;
+
+            return hours * 60 + minutes;
+        };
+
+        const start = parseTime(inTime);
+        const end = parseTime(outTime);
+
+        if (start === null || end === null) return '--';
+
+        let diffMins = end - start;
+
+        if (diffMins < 0) diffMins += 24 * 60;
+
+        const h = Math.floor(diffMins / 60);
+        const m = diffMins % 60;
+
+        return `${h}h ${m}m`;
+
+    } catch (e) {
+        return '--';
+    }
+}
+
     </script>
 </body>
 </html>
