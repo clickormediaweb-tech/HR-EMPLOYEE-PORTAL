@@ -2429,68 +2429,7 @@ app.get('/employee/attendance', (req, res) => {
     res.sendFile(path.join(__dirname, 'views', 'emp_attendance.html'));
 });
 
-// --- TEMPORARY ROUTE: Map Biometric IDs in db.users ---
-app.get('/api/attendance/run-map-biometric', async (req, res) => {
-    const providedKey = req.headers['x-api-key'] || req.query.key;
-    if (!process.env.BIOMETRIC_API_KEY || providedKey !== process.env.BIOMETRIC_API_KEY) {
-        return res.status(401).json({ success: false, message: 'Unauthorized' });
-    }
 
-    const codeMap = {
-        'tanya@clickormedia.co.in': '3',
-        'pranchal@clickormedia.co.in': '2',
-        'anshdeep@clickormedia.co.in': '007',
-        'sukhi@clickormedia.co.in': '4'
-       
-    };
-
-    const conn = await pool.getConnection();
-    try {
-        await conn.beginTransaction();
-
-        const [rows] = await conn.execute(
-            'SELECT data FROM hr_portal_store WHERE id = 1 FOR UPDATE'
-        );
-        if (!rows.length) {
-            await conn.rollback();
-            return res.status(404).json({ success: false, message: 'Store row id = 1 not found' });
-        }
-
-        const db = typeof rows[0].data === 'string' ? JSON.parse(rows[0].data) : rows[0].data;
-        db.users = Array.isArray(db.users) ? db.users : [];
-
-        let updatedCount = 0;
-        const mappedEmails = [];
-
-        for (const u of db.users) {
-            const emailKey = String(u.email || '').trim().toLowerCase();
-            if (u.role !== 'former' && codeMap[emailKey]) {
-                u.biometricId = codeMap[emailKey];
-                updatedCount++;
-                mappedEmails.push({ email: u.email, biometricId: u.biometricId });
-            }
-        }
-
-        await conn.execute(
-            'UPDATE hr_portal_store SET data = ? WHERE id = 1',
-            [JSON.stringify(db)]
-        );
-        await conn.commit();
-
-        return res.json({
-            success: true,
-            message: 'Updated biometricId on active users in db.users',
-            updatedCount,
-            mappedEmails
-        });
-    } catch (err) {
-        await conn.rollback();
-        console.error('Map biometric route error:', err);
-        return res.status(500).json({ success: false, message: 'Failed to map biometric IDs' });
-    } finally {
-        conn.release();
-    }
-});
 // --- API: Biometric Sync from Attendance Tracker 11.8 ---
 app.post('/api/attendance/biometric-sync', async (req, res) => {
     try {
