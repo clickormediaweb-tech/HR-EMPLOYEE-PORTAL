@@ -2429,6 +2429,126 @@ app.get('/employee/attendance', (req, res) => {
     res.sendFile(path.join(__dirname, 'views', 'emp_attendance.html'));
 });
 
+
+// --- API: Biometric Sync from Attendance Tracker 11.8 ---
+app.post('/api/attendance/biometric-sync', async (req, res) => {
+    try {
+        const apiKey = req.headers['x-api-key'];
+        if (!process.env.BIOMETRIC_API_KEY || apiKey !== process.env.BIOMETRIC_API_KEY) {
+            return res.status(401).json({
+                success: false,
+                message: 'Unauthorized biometric sync key.'
+            });
+        }
+
+        const logs = Array.isArray(req.body.logs) ? req.body.logs : [req.body];
+        const db = await readDb();
+        if (!Array.isArray(db.attendance)) db.attendance = [];
+        if (!Array.isArray(db.users)) db.users = [];
+
+        let syncedCount = 0;
+        let skippedHrOverrides = 0;
+        let unmatchedCodes = [];
+
+        for (const item of logs) {
+            const rawCode = String(
+                item.biometricId || item.empCode || item.employeeId || ''
+            ).trim();
+            const date = String(item.date || '').slice(0, 10);
+
+            if (!rawCode || !/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+                continue;
+            }
+
+            const strippedCode = rawCode.replace(/^0+(?=\d)/, '');
+
+            const dbUser = db.users.find(u => {
+                if (!u || u.role === 'former') return false;
+                const bio = u.biometricId != null ? String(u.biometricId).trim() : '';
+                const emp = u.employeeId != null ? String(u.employeeId).trim() : '';
+                const bioStripped = bio.replace(/^0+(?=\d)/, '');
+                const empStripped = emp.replace(/^0+(?=\d)/, '');
+                return (
+                    (bio && (bio === rawCode || bioStripped === strippedCode)) ||
+                    (emp && (emp === rawCode || empStripped === strippedCode))
+                );
+            });
+
+            if (!dbUser) {
+                if (!unmatchedCodes.includes(rawCode)) unmatchedCodes.push(rawCode);
+                continue;
+            }
+
+            const normalizedEmail = dbUser.email.trim().toLowerCase();
+            const existingLog = db.attendance.find(log =>
+                log.email &&
+                log.email.trim().toLowerCase() === normalizedEmail &&
+                String(log.date || '').slice(0, 10) === date
+            );
+
+            if (existingLog && existingLog.updatedByHR === true) {
+                skippedHrOverrides++;
+                continue;
+            }
+
+            const rawIn = item.checkInTime != null ? String(item.checkInTime).trim() : '';
+            const rawOut = item.checkOutTime != null ? String(item.checkOutTime).trim() : '';
+            const hasValidIn = rawIn && rawIn !== '00:00' && rawIn !== '--:--' && rawIn.toLowerCase() !== 'pending';
+            const hasValidOut = rawOut && rawOut !== '00:00' && rawOut !== '--:--' && rawOut.toLowerCase() !== 'pending';
+
+            if (!hasValidIn && !hasValidOut) {
+                continue;
+            }
+
+            const checkInTime = hasValidIn
+                ? rawIn
+                : (existingLog?.checkInTime || '--:--');
+            const checkOutTime = hasValidOut
+                ? rawOut
+                : (existingLog?.checkOutTime || '--:--');
+            const loc = item.location || 'Biometric Device (Attendance 11.8)';
+
+            const record = {
+                name: dbUser.name,
+                email: dbUser.email,
+                dept: dbUser.department || 'Engineering',
+                role: dbUser.designation || 'Staff',
+                date,
+                checkInTime,
+                checkInLoc: existingLog?.checkInLoc || loc,
+                checkOutTime,
+                checkOutLoc: (checkOutTime && !['--:--', 'Pending'].includes(checkOutTime))
+                    ? (existingLog?.checkOutLoc && existingLog.checkOutLoc !== 'Pending' ? existingLog.checkOutLoc : loc)
+                    : 'Pending',
+                status: item.status || existingLog?.status || 'On Time',
+                avatar: dbUser.avatar || existingLog?.avatar || '',
+                source: 'biometric'
+            };
+
+            if (existingLog) {
+                Object.assign(existingLog, record);
+            } else {
+                db.attendance.unshift(record);
+            }
+            syncedCount++;
+        }
+
+        await writeDb(db);
+
+        return res.json({
+            success: true,
+            syncedCount,
+            skippedHrOverrides,
+            unmatchedCodes
+        });
+    } catch (err) {
+        console.error('Biometric sync error:', err);
+        return res.status(500).json({
+            success: false,
+            message: 'Server error during biometric sync.'
+        });
+    }
+});
 // --- API: Employee Punch-In / Punch-Out Sync with HR Portal ---
 
 app.post('/api/employee/punch', async (req, res) => {
