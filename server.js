@@ -2429,7 +2429,24 @@ app.get('/employee/attendance', (req, res) => {
     res.sendFile(path.join(__dirname, 'views', 'emp_attendance.html'));
 });
 
+app.get('/api/attendance/clear-2026-12-21-biometric', async (req, res) => {
+    const providedKey = req.headers['x-api-key'] || req.query.key;
+    if (!process.env.BIOMETRIC_API_KEY || providedKey !== process.env.BIOMETRIC_API_KEY) {
+        return res.status(401).json({ success: false, message: 'Unauthorized' });
+    }
 
+    const db = await readDb();
+    const before = (db.attendance || []).length;
+    db.attendance = (db.attendance || []).filter(
+        r => !(String(r.date || '').slice(0, 10) === '2026-12-21' && r.source === 'biometric')
+    );
+    await writeDb(db);
+
+    return res.json({
+        success: true,
+        removedCount: before - db.attendance.length
+    });
+});
 // --- API: Biometric Sync from Attendance Tracker 11.8 ---
 app.post('/api/attendance/biometric-sync', async (req, res) => {
     try {
