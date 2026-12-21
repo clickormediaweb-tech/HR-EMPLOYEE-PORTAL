@@ -2480,16 +2480,27 @@ app.post('/api/attendance/biometric-sync', async (req, res) => {
             }
 
             const normalizedEmail = dbUser.email.trim().toLowerCase();
-            const existingLog = db.attendance.find(log =>
-                log.email &&
-                log.email.trim().toLowerCase() === normalizedEmail &&
-                String(log.date || '').slice(0, 10) === date
-            );
 
-            if (existingLog && existingLog.updatedByHR === true) {
+            const matchingIndices = [];
+            db.attendance.forEach((log, idx) => {
+                if (
+                    log.email &&
+                    log.email.trim().toLowerCase() === normalizedEmail &&
+                    String(log.date || '').slice(0, 10) === date
+                ) {
+                    matchingIndices.push(idx);
+                }
+            });
+
+            const hasHrOverride = matchingIndices.some(
+                idx => db.attendance[idx] && db.attendance[idx].updatedByHR === true
+            );
+            if (hasHrOverride) {
                 skippedHrOverrides++;
                 continue;
             }
+
+            const existingLog = matchingIndices.length > 0 ? db.attendance[matchingIndices[0]] : null;
 
             const rawIn = item.checkInTime != null ? String(item.checkInTime).trim() : '';
             const rawOut = item.checkOutTime != null ? String(item.checkOutTime).trim() : '';
@@ -2502,11 +2513,13 @@ app.post('/api/attendance/biometric-sync', async (req, res) => {
 
             const checkInTime = hasValidIn
                 ? rawIn
-                : (existingLog?.checkInTime || '--:--');
+                : (existingLog?.source === 'biometric' ? existingLog.checkInTime : '--:--');
             const checkOutTime = hasValidOut
                 ? rawOut
-                : (existingLog?.checkOutTime || '--:--');
+                : (existingLog?.source === 'biometric' ? existingLog.checkOutTime : '--:--');
+
             const loc = item.location || 'Biometric Device (Attendance 11.8)';
+            const hasOutPunch = Boolean(checkOutTime && !['--:--', 'Pending'].includes(checkOutTime));
 
             const record = {
                 name: dbUser.name,
@@ -2515,21 +2528,19 @@ app.post('/api/attendance/biometric-sync', async (req, res) => {
                 role: dbUser.designation || 'Staff',
                 date,
                 checkInTime,
-                checkInLoc: existingLog?.checkInLoc || loc,
+                checkInLoc: hasValidIn ? loc : (existingLog?.source === 'biometric' ? existingLog.checkInLoc : 'Biometric Device'),
                 checkOutTime,
-                checkOutLoc: (checkOutTime && !['--:--', 'Pending'].includes(checkOutTime))
-                    ? (existingLog?.checkOutLoc && existingLog.checkOutLoc !== 'Pending' ? existingLog.checkOutLoc : loc)
-                    : 'Pending',
-                status: item.status || existingLog?.status || 'On Time',
+                checkOutLoc: hasOutPunch ? loc : 'Pending',
+                status: item.status || 'On Time',
                 avatar: dbUser.avatar || existingLog?.avatar || '',
                 source: 'biometric'
             };
 
-            if (existingLog) {
-                Object.assign(existingLog, record);
-            } else {
-                db.attendance.unshift(record);
+            if (matchingIndices.length > 0) {
+                const indexSet = new Set(matchingIndices);
+                db.attendance = db.attendance.filter((_, idx) => !indexSet.has(idx));
             }
+            db.attendance.unshift(record);
             syncedCount++;
         }
 
@@ -2553,6 +2564,10 @@ app.post('/api/attendance/biometric-sync', async (req, res) => {
 
 app.post('/api/employee/punch', async (req, res) => {
     try {
+        return res.status(403).json({
+            success: false,
+            message: 'Manual punching is disabled. Attendance is synced via biometric device.'
+        });
         // Always identify the employee from the server session.
         if (!req.session.user || !req.session.user.email) {
             return res.status(401).json({
