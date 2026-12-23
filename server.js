@@ -2730,7 +2730,6 @@ app.get('/api/employee/payroll', async (req, res) => {
         });
     }
 });
-
 app.get('/employee/payroll', (req, res) => {
     res.sendFile(path.join(__dirname, 'views', 'emp_payroll.html'));
 });
