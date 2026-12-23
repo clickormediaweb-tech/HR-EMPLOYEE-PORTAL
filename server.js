@@ -9,7 +9,6 @@ const bcrypt = require('bcryptjs');
 const multer = require('multer');
 const app = express();
 
-
 // --- EMPLOYEE PROFILE PHOTO STORAGE ---
 const uploadDir = '/home/u515746947/employee-uploads';
 if (!fs.existsSync(uploadDir)) {
