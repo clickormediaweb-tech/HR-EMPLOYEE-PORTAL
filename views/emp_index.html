@@ -809,21 +809,26 @@ let totalDurationStr = `${hours} Hours ${mins} Mins`;
         }
     }
 
-  async function finalizePunchIn(currentTime) {
-    const btn = document.getElementById('punchBtn');
-    const badge = document.getElementById('punchStatusBadge');
+    function finalizePunchIn(currentTime) {
+        isPunchedIn = true;
+        punchInTimestamp = new Date();
+        punchInTimeString = currentTime;
 
-    btn.disabled = true;
-    badge.innerHTML =
-        '<i class="fa-solid fa-spinner fa-spin mr-1"></i> Saving attendance...';
+       
+        document.getElementById('shiftReportBox').classList.add('hidden');
 
-    try {
-        const response = await fetch('/api/employee/punch', {
+        let badge = document.getElementById('punchStatusBadge');
+        let btn = document.getElementById('punchBtn');
+        btn.disabled = false;
+
+        badge.className = "bg-emerald-600 text-white px-4 py-2.5 rounded-2xl font-bold text-xs shadow-md";
+        badge.innerHTML = `<i class="fa-solid fa-circle text-[8px] mr-1.5"></i> Punched In at ${currentLiveLocation} (${currentTime})`;
+        btn.innerHTML = `<i class="fa-solid fa-sign-out-alt mr-2"></i> Punch Out`;
+        btn.className = "px-6 py-3 rounded-2xl bg-rose-500 text-white font-extrabold text-sm shadow-xl hover:bg-rose-600 transition-all cursor-pointer whitespace-nowrap";
+
+        fetch('/api/employee/punch', {
             method: 'POST',
-            credentials: 'same-origin',
-            headers: {
-                'Content-Type': 'application/json'
-            },
+            headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
                 name: loggedInEmpName,
                 email: loggedInEmpEmail,
@@ -831,49 +836,10 @@ let totalDurationStr = `${hours} Hours ${mins} Mins`;
                 time: currentTime,
                 location: currentLiveLocation
             })
-        });
-
-        const data = await response.json();
-
-        if (!response.ok || data.success === false) {
-            throw new Error(data.message || 'Attendance could not be saved.');
-        }
-
-        isPunchedIn = true;
-        punchInTimestamp = new Date();
-        punchInTimeString = currentTime;
-
-        document.getElementById('shiftReportBox').classList.add('hidden');
-
-        badge.className =
-            'bg-emerald-600 text-white px-4 py-2.5 rounded-2xl font-bold text-xs shadow-md';
-
-        badge.innerHTML =
-            `<i class="fa-solid fa-circle text-[8px] mr-1.5"></i> Punched In at ${currentLiveLocation} (${currentTime})`;
-
-        btn.innerHTML =
-            '<i class="fa-solid fa-sign-out-alt mr-2"></i> Punch Out';
-
-        btn.className =
-            'px-6 py-3 rounded-2xl bg-rose-500 text-white font-extrabold text-sm shadow-xl hover:bg-rose-600 transition-all cursor-pointer whitespace-nowrap';
-
-    } catch (error) {
-        console.error('Punch-in save error:', error);
-
-        isPunchedIn = false;
-
-        badge.className =
-            'bg-red-500 text-white px-4 py-2.5 rounded-2xl font-bold text-xs shadow-md';
-
-        badge.innerText = 'Punch In Failed';
-
-        alert(error.message || 'Unable to save your attendance. Please try again.');
-
-    } finally {
-        btn.disabled = false;
+        }).then(res => res.json()).then(data => console.log("Punch In Synced:", data));
     }
-}
-       function toggleNotificationDropdown(event) {
+
+    function toggleNotificationDropdown(event) {
         event.stopPropagation();
         let notifDropdown = document.getElementById('notificationDropdown');
         let profileDropdown = document.getElementById('profileDropdown');
